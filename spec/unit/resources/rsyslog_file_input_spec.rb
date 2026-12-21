@@ -23,6 +23,20 @@ describe 'rsyslog_file_input' do
     end
   end
 
+  context 'with explicit permissions' do
+    recipe do
+      rsyslog_service 'default'
+      rsyslog_file_input 'custom' do
+        file '/var/log/boot.log'
+        config_file_mode '0640'
+        config_file_group 'adm'
+      end
+    end
+
+    it { is_expected.to create_template('/etc/rsyslog.d/99-custom.conf').with(mode: '0640', group: 'adm') }
+    it { is_expected.to create_template_if_missing('/etc/rsyslog.d/35-imfile.conf').with(mode: '0640', group: 'adm') }
+  end
+
   context 'with legacy config style' do
     recipe do
       rsyslog_service 'default' do
