@@ -34,9 +34,64 @@ describe 'rsyslog_server' do
 
     it do
       is_expected.to render_file('/etc/rsyslog.conf').with_content('MaxSessions="123"')
-      is_expected.to render_file('/etc/rsyslog.conf').with_content('Address="127.0.0.1"')
+      is_expected.to render_file('/etc/rsyslog.conf').with_content('input(type="imtcp" Port="5514" Address="127.0.0.1")')
       is_expected.to render_file('/etc/rsyslog.conf').with_content('Port="5514"')
     end
+  end
+
+  context 'with a TLS listener and per-host directory permissions' do
+    recipe do
+      rsyslog_server 'default' do
+        bind '::1'
+        port 6514
+        enable_tls true
+        tls_ca_file '/etc/ca.pem'
+        tls_certificate_file '/etc/server.pem'
+        tls_key_file '/etc/key.pem'
+        dir_group 'logs'
+        dir_create_mode '0750'
+      end
+    end
+
+    it { is_expected.to render_file('/etc/rsyslog.conf').with_content('input(type="imtcp" Port="6514" Address="::1")') }
+    it { is_expected.to render_file('/etc/rsyslog.d/35-server-per-host.conf').with_content('$DirGroup logs') }
+    it { is_expected.to render_file('/etc/rsyslog.d/35-server-per-host.conf').with_content('$DirCreateMode 0750') }
+    it { is_expected.to render_file('/etc/rsyslog.d/35-server-per-host.conf').with_content('$FileGroup adm') }
+  end
+
+  context 'when retaining received logs on removal' do
+    recipe do
+      rsyslog_server 'default' do
+        preserve_logs true
+        action :delete
+      end
+    end
+
+    it { is_expected.not_to delete_directory('/srv/rsyslog') }
+    it { is_expected.to delete_file('/etc/rsyslog.d/35-server-per-host.conf') }
+  end
+
+  context 'when logs would be removed by service cleanup' do
+    recipe do
+      rsyslog_server 'default' do
+        log_dir '/data/work/archive'
+        working_dir '/data/work'
+        preserve_logs true
+        action :delete
+      end
+    end
+
+    it { expect { chef_run }.to raise_error(ArgumentError, /Cannot preserve logs/) }
+  end
+
+  context 'when removing logs by default' do
+    recipe do
+      rsyslog_server 'default' do
+        action :delete
+      end
+    end
+
+    it { is_expected.to delete_directory('/srv/rsyslog') }
   end
 
   context 'start action' do

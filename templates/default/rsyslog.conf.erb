@@ -47,14 +47,14 @@ module(load="imtcp"
   MaxSessions="<%= @tcp_max_sessions || 200 %>"
   StreamDriver.Mode="1"
   StreamDriver.AuthMode="<%= @tls_auth_mode || 'anon' %>")
-input(type="imtcp" Port="<%= @port %>")
+input(type="imtcp" Port="<%= @port %>"<% unless @bind == '*' %> Address="<%= @bind %>"<% end %>)
 
 # Provide <%= @protocol.upcase %> log reception
   <% else -%>
 <% if @protocol =~ /tcp/ %>
 module(load="imtcp"
   MaxSessions="<%= @tcp_max_sessions || 200 %>")
-input(type="imtcp" Port="<%= @port %>")
+input(type="imtcp" Port="<%= @port %>"<% unless @bind == '*' %> Address="<%= @bind %>"<% end %>)
 <% end -%>
 <% if @protocol =~ /udp/ %>
 module(load="imudp")
