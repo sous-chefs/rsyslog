@@ -11,6 +11,7 @@ end
 
 rsyslog_file_input 'foo-log' do
   file '/var/log/foo.log'
+  input_tag 'application'
 end
 
 rsyslog_filter 'watcher' do

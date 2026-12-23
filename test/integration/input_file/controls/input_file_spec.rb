@@ -20,6 +20,6 @@ control 'input-file' do
     it { should be_file }
     its('content') { should_not match /\$ModLoad imfile/ }
     its('content') { should match %r{/var/log/foo\.log} }
-    its('content') { should match /foo-log:/ }
+    its('content') { should match /application:/ }
   end
 end

@@ -5,8 +5,8 @@
 module(load="imrelp")
 input(type="imrelp" port="<%= @relp_port %>")
 <% end -%>
-$DirGroup <%= @group %>
-$DirCreateMode 0755
+$DirGroup <%= @dir_group %>
+$DirCreateMode <%= @dir_create_mode %>
 $FileGroup <%= @group %>
 
 $template PerHostAuth,"<%= @log_dir %>/<%= @per_host_dir %>/auth.log"
