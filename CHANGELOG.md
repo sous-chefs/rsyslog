@@ -5,6 +5,14 @@ This file is used to list changes made in each version of the rsyslog cookbook.
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [12.2.0](https://github.com/sous-chefs/rsyslog/compare/v12.1.0...v12.2.0) (2026-12-23)
+
+
+### Features
+
+* manage filters and reconcile remote forwarding ([#272](https://github.com/sous-chefs/rsyslog/issues/272)) ([62c65db](https://github.com/sous-chefs/rsyslog/commit/62c65db0ab602d0028d5585cd65ce240c997d32c))
+* manage listener addresses and preserve server logs ([#274](https://github.com/sous-chefs/rsyslog/issues/274)) ([a74b5c3](https://github.com/sous-chefs/rsyslog/commit/a74b5c31465a1039e13cc4d6777953ece83eb55c))
+
 ## [12.1.0](https://github.com/sous-chefs/rsyslog/compare/v12.0.0...v12.1.0) (2026-09-09)
 
 
