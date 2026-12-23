@@ -6,7 +6,7 @@ unified_mode true
 use '_partial/_config'
 
 property :input_name, String, name_property: true
-property :file, String, required: true
+property :file, String, required: [:create]
 property :priority, Integer, default: 99
 property :severity, [String, nil], equal_to: %w(emergency alert critical error warning notice info debug)
 property :facility, [String, nil], equal_to: %w(auth authpriv daemon cron ftp lpr kern mail news syslog user uucp local0 local1 local2 local3 local4 local5 local6 local7)
@@ -63,7 +63,18 @@ action :create do
 end
 
 action :delete do
+  execute 'validate_config' do
+    command ['rsyslogd', '-N', '1', '-f', rsyslog_config_file]
+    action :nothing
+  end
+
+  systemd_unit rsyslog_service_unit do
+    action :nothing
+  end
+
   file ::File.join(rsyslog_config_dir, "#{new_resource.priority}-#{new_resource.input_name}.conf") do
     action :delete
+    notifies :run, 'execute[validate_config]'
+    notifies :restart, "systemd_unit[#{rsyslog_service_unit}]"
   end
 end

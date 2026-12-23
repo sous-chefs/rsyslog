@@ -12,3 +12,8 @@ end
 rsyslog_file_input 'foo-log' do
   file '/var/log/foo.log'
 end
+
+rsyslog_filter 'watcher' do
+  pattern 'watcherout'
+  destination '/var/log/watcherout'
+end

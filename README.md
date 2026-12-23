@@ -31,6 +31,7 @@ Recipes and node attributes have been removed. See [migration.md](migration.md) 
 * [rsyslog_service](documentation/rsyslog_service.md)
 * [rsyslog_client](documentation/rsyslog_client.md)
 * [rsyslog_server](documentation/rsyslog_server.md)
+* [rsyslog_filter](documentation/rsyslog_filter.md)
 * [rsyslog_file_input](documentation/rsyslog_file_input.md)
 
 ## Usage
