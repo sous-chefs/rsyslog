@@ -24,6 +24,8 @@ Configures an imfile input so rsyslog can read a local file and emit messages wi
 
 Also accepts shared path and ownership properties such as `config_prefix`, `config_file_owner`, `config_file_group`, and `config_file_mode`.
 
+The file path is only required on creation. Deleting an input schedules validation and a service restart when its fragment changes.
+
 ## Examples
 
 ```ruby

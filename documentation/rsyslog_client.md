@@ -25,6 +25,17 @@ Configures rsyslog to forward logs to remote syslog servers.
 
 Also accepts the shared rsyslog configuration properties from `rsyslog_service`.
 
+## Forwarding lifecycle
+
+When no usable targets remain, Chef removes `49-remote.conf` and schedules
+validation and restart. Setting `remote_logs false` does the same without
+querying Chef search. Explicit and discovered addresses are combined in order,
+skipping blanks and duplicates. IPv6 addresses may include square brackets.
+
+Custom destinations accept string or symbol keys. In RELP mode, set
+`relp_logs` and `relp_port` on individual destinations to override the
+global selector and port. Existing TCP and UDP options stay independent.
+
 ## Examples
 
 ```ruby

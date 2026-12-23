@@ -29,9 +29,14 @@ action_class do
     end
   end
 
+  def forwarding_host(address)
+    host = address.to_s.strip
+    host.include?(':') && !host.start_with?('[') ? "[#{host}]" : host
+  end
+
   def rsyslog_servers(resource)
     server_ips = Array(resource.server_ip) + searched_server_ips(resource)
-    servers = server_ips.map do |ip|
+    servers = server_ips.map { |ip| forwarding_host(ip) }.reject(&:empty?).uniq.map do |ip|
       {
         'server' => ip,
         'port' => resource.port,
@@ -41,11 +46,12 @@ action_class do
       }
     end
 
-    unless resource.custom_remote.empty? || resource.custom_remote.first.empty?
-      resource.custom_remote.each do |server|
-        raise 'Found a custom_remote server with no IP. Check your custom_remote property definition!' if server['server'].nil?
-      end
-      servers += resource.custom_remote
+    resource.custom_remote.each do |entry|
+      next if entry.empty?
+      server = entry.transform_keys(&:to_s)
+      server['server'] = forwarding_host(server['server'])
+      raise 'Found a custom_remote server with no IP. Check your custom_remote property definition!' if server['server'].empty?
+      servers << server
     end
 
     servers
@@ -67,10 +73,15 @@ action :create do
     action :nothing
   end
 
-  servers = rsyslog_servers(new_resource)
+  servers = new_resource.remote_logs ? rsyslog_servers(new_resource) : []
 
   if servers.empty?
-    Chef::Log.warn('rsyslog_client was unable to determine the remote syslog server. Not forwarding logs.')
+    Chef::Log.warn('No remote syslog servers found. Removing forwarding configuration.') if new_resource.remote_logs
+    file ::File.join(rsyslog_config_dir, '49-remote.conf') do
+      action :delete
+      notifies :run, 'execute[validate_config]'
+      notifies :restart, "systemd_unit[#{rsyslog_service_unit}]"
+    end
   else
     remote_type = new_resource.use_relp ? 'relp' : 'remote'
     template ::File.join(rsyslog_config_dir, '49-remote.conf') do
@@ -96,7 +107,6 @@ action :create do
       )
       notifies :run, 'execute[validate_config]'
       notifies :restart, "systemd_unit[#{rsyslog_service_unit}]"
-      only_if { new_resource.remote_logs }
     end
 
     file ::File.join(rsyslog_config_dir, '35-server-per-host.conf') do
